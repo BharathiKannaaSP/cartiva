@@ -6,16 +6,20 @@
   "license": "UNLICENSED",
   "type": "module",
   "exports": {
-    "./base": "./base.mjs"
+    "./base": "./base.mjs",
+    "./react": "./react.mjs",
+    "./nextjs": "./nextjs.mjs"
   },
   "peerDependencies": {
     "eslint": "^10.0.0"
   },
   "dependencies": {
-    "@eslint/js": "^10.0.1",
+    "@eslint/js": "10.0.1",
+    "@next/eslint-plugin-next": "16.5.3",
     "eslint-config-prettier": "10.2.0",
+    "eslint-plugin-react-hooks": "7.1.1",
     "globals": "17.15.1",
-    "typescript": "~6.0.3",
+    "typescript": "6.0.3",
     "typescript-eslint": "8.79.0"
   }
 }

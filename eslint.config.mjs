@@ -1,5 +1,9 @@
 import { defineConfig, globalIgnores } from 'eslint/config';
 import base from '@cartiva/eslint-config/base';
+import react from '@cartiva/eslint-config/react';
+import nextjs from '@cartiva/eslint-config/nextjs';
+
+const nextApps = ['admin', 'storefront'];
 
 export default defineConfig(
   globalIgnores([
@@ -17,5 +21,23 @@ export default defineConfig(
     '**/next-env.d.ts',
     '**/*.min.js',
   ]),
+
   ...base,
+
+  {
+    name: 'cartiva/shared-ui',
+    files: ['packages/ui/**/*.{js,jsx,ts,tsx}'],
+    extends: [react],
+  },
+
+  ...nextApps.map((app) => ({
+    name: `cartiva/nextjs/${app}`,
+    files: [`apps/${app}/**/*.{js,jsx,ts,tsx}`],
+    extends: [react, nextjs],
+    settings: {
+      next: {
+        rootDir: `apps/${app}/`,
+      },
+    },
+  })),
 );
