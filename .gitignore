@@ -43,3 +43,9 @@ temp/
 
 # Local database data
 .docker-data/
+
+# Next.js
+next-env.d.ts
+
+# Vercel
+.vercel/

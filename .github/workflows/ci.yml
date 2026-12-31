@@ -23,6 +23,7 @@ concurrency:
 env:
   HUSKY: '0'
   TURBO_TELEMETRY_DISABLED: '1'
+  NEXT_PUBLIC_APP_URL: http://localhost:3001
 
 jobs:
   quality:
