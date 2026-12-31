@@ -1,0 +1,23 @@
+# Dependency lockfiles
+pnpm-lock.yaml
+
+# Build outputs
+dist/
+build/
+out/
+.next/
+.turbo/
+
+# Testing
+coverage/
+playwright-report/
+test-results/
+
+# Generated files
+**/__generated__/
+**/*.generated.*
+**/next-env.d.ts
+
+# Minified assets
+**/*.min.js
+**/*.min.css

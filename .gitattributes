@@ -1,0 +1,32 @@
+# Git attributes for Cartiva project - Used for consistent handling of files across different environments
+# Git checkout and commit normalization
+
+# Normalize text files
+* text=auto eol=lf
+
+# Windows scripts
+*.bat text eol=crlf
+*.cmd text eol=crlf
+
+# Shell scripts
+*.sh text eol=lf
+
+# Images
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.avif binary
+*.ico binary
+
+# Fonts
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.otf binary
+
+# Documents and archives
+*.pdf binary
+*.zip binary
+*.gz binary

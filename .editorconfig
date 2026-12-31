@@ -1,0 +1,19 @@
+# Editor configuration for Cartiva project - Used for consistent code style across the project
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+indent_style = space
+indent_size = 2
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+[*.{md,mdx}]
+trim_trailing_whitespace = false
+
+[*.{bat,cmd}]
+end_of_line = crlf
+
+[{Makefile,*.mk}]
+indent_style = tab

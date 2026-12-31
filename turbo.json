@@ -3,20 +3,19 @@
   "tasks": {
     "build": {
       "dependsOn": ["^build"],
-      "outputs": [
-        ".next/**",
-        "!.next/cache/**",
-        "dist/**"
-      ]
+      "outputs": [".next/**", "!.next/cache/**", "dist/**"]
     },
     "dev": {
       "cache": false,
       "persistent": true
     },
-    "lint": {
-      "dependsOn": ["^lint"]
+    "//#lint": {
+      "cache": false
     },
-    "lint:fix": {
+    "//#lint:fix": {
+      "cache": false
+    },
+    "//#fix": {
       "cache": false
     },
     "typecheck": {
@@ -29,6 +28,12 @@
     "test:coverage": {
       "dependsOn": ["^build"],
       "outputs": ["coverage/**"]
+    },
+    "//#format": {
+      "cache": false
+    },
+    "//#format:check": {
+      "cache": false
     },
     "clean": {
       "cache": false

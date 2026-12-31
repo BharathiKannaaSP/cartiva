@@ -1,9 +1,10 @@
 packages:
-  - "apps/*"
-  - "services/*"
-  - "packages/*"
-  - "tooling/*"
-  - "workers/*"
+  - 'apps/*'
+  - 'services/*'
+  - 'packages/*'
+  - 'tooling/*'
+  - 'workers/*'
 
 engineStrict: true
 saveExact: true
+pmOnFail: download
