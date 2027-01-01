@@ -16,7 +16,8 @@
     "db:migrate:status": "pnpm build && node --env-file=.env.local dist/database/migrate.js status",
     "db:migrate:test": "pnpm build && node --env-file=.env.test dist/database/migrate.js latest",
     "db:migrate:prod": "node dist/database/migrate.js latest",
-    "contract:emit": "prisma contract emit"
+    "contract:emit": "prisma contract emit",
+    "seed:countries": "node scripts/seed-countries.mjs"
   },
   "dependencies": {
     "@cartiva/schemas": "workspace:*",
