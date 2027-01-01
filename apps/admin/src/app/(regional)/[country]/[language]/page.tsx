@@ -1,20 +1,22 @@
-interface RegionalPageProps {
-  params: Promise<{
-    country: string;
-    language: string;
-  }>;
-}
+import { AppHeader } from '@/components/layout/app-header';
+import { getSelectableCountries } from '@/features/country/api/get-countries';
+import { RegionSwitcher } from '@/features/country/components/region-switcher';
+import { Typography } from '@cartiva/ui/components/typography';
 
-export default async function RegionalPage({ params }: RegionalPageProps) {
-  const { country, language } = await params;
+export default async function RegionalPage() {
+  const countries = await getSelectableCountries();
 
   return (
-    <main className="flex min-h-dvh flex-col items-center justify-center gap-4">
-      <h1 className="text-2xl font-semibold">Cartiva Admin</h1>
+    <main className="flex min-h-dvh flex-col">
+      <AppHeader titleAs="h1" className="border-b px-6 py-4">
+        <RegionSwitcher countries={countries} />
+      </AppHeader>
 
-      <p>Country: {country}</p>
-
-      <p>Language: {language}</p>
+      <section className="flex flex-1 items-center justify-center">
+        <Typography as="h2" variant="h2">
+          Welcome to Cartiva Admin
+        </Typography>
+      </section>
     </main>
   );
 }

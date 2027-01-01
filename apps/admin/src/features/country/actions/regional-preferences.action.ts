@@ -4,6 +4,7 @@ import { redirect } from 'next/navigation';
 
 import { resolveCountry } from '../api/resolve-country';
 
+import { getRegionalPath } from '../lib/regional-path';
 import { setRegionalPreferences, clearRegionalPreferences } from '../lib/regional-preferences';
 
 import { regionalRouteSchema } from '../schemas/regional-route.schema';
@@ -25,10 +26,10 @@ export async function saveRegionalPreferences(input: unknown): Promise<void> {
       language: resolution.language,
     });
 
-    redirect(`/${resolution.country}/${resolution.language}`);
+    redirect(getRegionalPath(resolution));
   }
 
-  redirect(`/${country}/${encodeURIComponent(language)}`);
+  redirect(getRegionalPath({ country, language }));
 }
 
 export async function resetRegionalPreferences(): Promise<void> {

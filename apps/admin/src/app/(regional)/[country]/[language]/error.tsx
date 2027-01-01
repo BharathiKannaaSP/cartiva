@@ -1,11 +1,11 @@
 'use client';
 
-import Link from 'next/link';
-import { CircleAlert, House, RotateCcw } from 'lucide-react';
+import { CircleAlert, RotateCcw } from 'lucide-react';
 
-import { Button, buttonVariants } from '@cartiva/ui/components/button';
+import { Button } from '@cartiva/ui/components/button';
 
 import { PageState } from '@/components/feedback/page-state';
+import { HomeLink } from '@/components/home-link';
 
 interface ErrorPageProps {
   error: unknown;
@@ -15,7 +15,7 @@ interface ErrorPageProps {
 export default function ErrorPage({ retry }: ErrorPageProps) {
   return (
     <PageState
-      icon={<CircleAlert className="size-7" />}
+      icon={<CircleAlert />}
       label="Unexpected error"
       title="Something went wrong"
       description="We couldn't load this page. Please try again or return to the home page."
@@ -25,10 +25,7 @@ export default function ErrorPage({ retry }: ErrorPageProps) {
         Try again
       </Button>
 
-      <Link href="/" className={buttonVariants({ variant: 'outline' })}>
-        <House aria-hidden="true" />
-        Return home
-      </Link>
+      <HomeLink />
     </PageState>
   );
 }
