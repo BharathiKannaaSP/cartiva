@@ -23,7 +23,20 @@ export const clientSchema = z.object({
 });
 
 export const serverSchema = z.object({
-  API_BASE_URL: httpUrl.optional(),
+  API_BASE_URL: httpUrl,
+  API_REQUEST_TIMEOUT_MS: z
+    .string()
+    .regex(/^[1-9]\d*$/)
+    .transform(Number)
+    .pipe(z.int().max(60_000))
+    .default(7000),
+  DEFAULT_COUNTRY: z
+    .string()
+    .trim()
+    .regex(/^[a-zA-Z]{2}$/)
+    .toLowerCase()
+    .default('in'),
+  DEFAULT_LANGUAGE: z.string().trim().min(2).max(35).default('en'),
 });
 
 export const envSchema = z.object({

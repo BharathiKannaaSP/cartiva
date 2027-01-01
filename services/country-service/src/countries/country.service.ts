@@ -6,6 +6,7 @@ import {
   type UpdateCountryConfigurationInput,
   type UpdateCountryInput,
   type UpdateCountryStatusInput,
+  type CountryResolutionResponse,
 } from '@cartiva/schemas/country';
 import {
   ConflictException,
@@ -167,7 +168,11 @@ export class CountryService {
     }
   }
 
-  async resolveCountry({ country, language, platform }: ResolveCountryQuery) {
+  async resolveCountry({
+    country,
+    language,
+    platform,
+  }: ResolveCountryQuery): Promise<CountryResolutionResponse> {
     const code = country.toLowerCase();
 
     const unavailable = {
@@ -255,7 +260,7 @@ export class CountryService {
       return {
         action: 'SELECT_LANGUAGE' as const,
         country: code,
-        requsetedLanguage: language ?? null,
+        requestedLanguage: language ?? null,
         defaultLanguage,
         languages,
       };

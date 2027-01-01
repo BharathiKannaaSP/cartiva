@@ -8,3 +8,21 @@ export const paginationSchema = z.strictObject({
 });
 
 export type PaginationInput = z.infer<typeof paginationSchema>;
+
+export const paginationResponseSchema = z.strictObject({
+  page: z.int().min(1),
+  limit: z.int().min(1),
+  total: z.int().nonnegative(),
+  totalPages: z.int().nonnegative(),
+  hasNextPage: z.boolean(),
+  hasPreviousPage: z.boolean(),
+});
+
+export function createPaginatedResponseSchema<T extends z.ZodType>(schema: T) {
+  return z.strictObject({
+    data: z.array(schema),
+    pagination: paginationResponseSchema,
+  });
+}
+
+export type PaginationResponse = z.infer<typeof paginationResponseSchema>;
