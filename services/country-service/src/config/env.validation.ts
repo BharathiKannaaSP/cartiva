@@ -29,6 +29,24 @@ const envSchema = z
     COUNTRY_DB_IDLE_TIMEOUT_MS: timeout.default(30000),
 
     COUNTRY_DB_STATEMENT_TIMEOUT_MS: timeout.default(15000),
+
+    REDIS_URL: z.url({
+      protocol: /^rediss?$/,
+    }),
+
+    REDIS_CONNECT_TIMEOUT_MS: z.coerce.number().int().positive().default(3000),
+
+    REDIS_COMMAND_TIMEOUT_MS: z.coerce.number().int().positive().default(1000),
+
+    CACHE_ENABLED: z.stringbool().default(true),
+
+    CACHE_COUNTRY_TTL_SECONDS: z.coerce.number().int().positive().default(3600),
+
+    CACHE_COUNTRY_LIST_TTL_SECONDS: z.coerce.number().int().positive().default(900),
+
+    CACHE_COUNTRY_NOT_FOUND_TTL_SECONDS: z.coerce.number().int().positive().default(60),
+
+    KAFKA_BROKERS: z.string().min(1).default('localhost:29092'),
   })
   .superRefine((env, ctx) => {
     const url = new URL(env.COUNTRY_DB_URL);

@@ -18,9 +18,9 @@ import type {
 } from '@prisma/orm-postgres/contract-types';
 
 export type StorageHash =
-  StorageHashBase<'c380ada6d9736ba3f141704c90c4e43a1f1078b61c3683339f40badb2a142dc2'>;
+  StorageHashBase<'ee8838a45f21912f5a8e84ed098df2e74735b8455a84ddc526723613a2bd2e3c'>;
 export type ExecutionHash =
-  ExecutionHashBase<'2b3aa903b2152bf7a2557dd0d5748a1e2dcd669fc12fb6f5abcd357720764c84'>;
+  ExecutionHashBase<'9b4db102778e8dc8305e512bc9447b2c0b0df2101591f3bb7d2360e0e29a82ea'>;
 export type ProfileHash =
   ProfileHashBase<'920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7'>;
 
@@ -301,6 +301,12 @@ type FieldTypeOverrides = {
             'UNAVAILABLE' | 'PLANNED' | 'ACTIVE' | 'RESTRICTED' | 'SUSPENDED' | 'DISCONTINUED';
         };
       };
+      readonly OutboxEvent: {
+        readonly status: {
+          readonly output: 'PENDING' | 'PROCESSING' | 'PUBLISHED';
+          readonly input: 'PENDING' | 'PROCESSING' | 'PUBLISHED';
+        };
+      };
     };
   };
 };
@@ -328,6 +334,12 @@ type ColumnTypeOverrides = {
           'UNAVAILABLE' | 'PLANNED' | 'ACTIVE' | 'RESTRICTED' | 'SUSPENDED' | 'DISCONTINUED';
         readonly input:
           'UNAVAILABLE' | 'PLANNED' | 'ACTIVE' | 'RESTRICTED' | 'SUSPENDED' | 'DISCONTINUED';
+      };
+    };
+    readonly outbox_events: {
+      readonly status: {
+        readonly output: 'PENDING' | 'PROCESSING' | 'PUBLISHED';
+        readonly input: 'PENDING' | 'PROCESSING' | 'PUBLISHED';
       };
     };
   };
@@ -369,11 +381,29 @@ export namespace Models {
     updatedAt: FieldOutputTypes['public']['Country']['updatedAt'];
     readonly [RelationKeys]?: never;
   };
+  export type public_OutboxEvent = {
+    aggregateId: FieldOutputTypes['public']['OutboxEvent']['aggregateId'];
+    attempts: FieldOutputTypes['public']['OutboxEvent']['attempts'];
+    availableAt: FieldOutputTypes['public']['OutboxEvent']['availableAt'];
+    createdAt: FieldOutputTypes['public']['OutboxEvent']['createdAt'];
+    eventType: FieldOutputTypes['public']['OutboxEvent']['eventType'];
+    id: FieldOutputTypes['public']['OutboxEvent']['id'];
+    lastError: FieldOutputTypes['public']['OutboxEvent']['lastError'];
+    lockedAt: FieldOutputTypes['public']['OutboxEvent']['lockedAt'];
+    lockedBy: FieldOutputTypes['public']['OutboxEvent']['lockedBy'];
+    payload: FieldOutputTypes['public']['OutboxEvent']['payload'];
+    publishedAt: FieldOutputTypes['public']['OutboxEvent']['publishedAt'];
+    status: FieldOutputTypes['public']['OutboxEvent']['status'];
+    topic: FieldOutputTypes['public']['OutboxEvent']['topic'];
+    updatedAt: FieldOutputTypes['public']['OutboxEvent']['updatedAt'];
+    readonly [RelationKeys]?: never;
+  };
 }
 
 export declare const models: {
   public: {
     Country: Models.public_Country;
+    OutboxEvent: Models.public_OutboxEvent;
   };
 };
 
@@ -549,6 +579,133 @@ type ContractBase = Omit<
               indexes: readonly [];
               foreignKeys: readonly [];
             };
+            readonly outbox_events: {
+              columns: {
+                readonly aggregate_id: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly attempts: {
+                  readonly dataType: 'pg/int4';
+                  readonly codecId: 'pg/int4@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/int4@1', 0>;
+                  };
+                  readonly many: false;
+                };
+                readonly available_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly created_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly event_type: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly id: {
+                  readonly dataType: 'pg/uuid';
+                  readonly codecId: 'pg/uuid@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly last_error: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly locked_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly locked_by: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: true;
+                  readonly many: false;
+                };
+                readonly payload: {
+                  readonly dataType: 'pg/jsonb';
+                  readonly codecId: 'pg/jsonb@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly published_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: true;
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+                readonly status: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly default: {
+                    readonly kind: 'literal';
+                    readonly value: DefaultLiteralValue<'pg/text@1', 'PENDING'>;
+                  };
+                  readonly many: false;
+                };
+                readonly topic: {
+                  readonly dataType: 'pg/text';
+                  readonly codecId: 'pg/text@1';
+                  readonly nullable: false;
+                  readonly many: false;
+                };
+                readonly updated_at: {
+                  readonly dataType: 'pg/timestamptz';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly nullable: false;
+                  readonly default: { readonly kind: 'function'; readonly expression: 'now()' };
+                  readonly typeParams: { readonly precision: 3 };
+                  readonly many: false;
+                };
+              };
+              primaryKey: { readonly columns: readonly ['id'] };
+              uniques: readonly [];
+              indexes: readonly [
+                {
+                  readonly name: 'outbox_events_published_at_idx_563467b7';
+                  readonly prefix: 'outbox_events_published_at_idx';
+                  readonly columns: readonly ['published_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'outbox_events_status_available_at_idx_0fb7f45e';
+                  readonly prefix: 'outbox_events_status_available_at_idx';
+                  readonly columns: readonly ['status', 'available_at'];
+                  readonly unique: false;
+                },
+                {
+                  readonly name: 'outbox_events_status_locked_at_idx_aba4e192';
+                  readonly prefix: 'outbox_events_status_locked_at_idx';
+                  readonly columns: readonly ['status', 'locked_at'];
+                  readonly unique: false;
+                },
+              ];
+              foreignKeys: readonly [];
+            };
           };
           readonly valueSet: {
             readonly CountryStatus: {
@@ -562,6 +719,10 @@ type ContractBase = Omit<
                 'DISCONTINUED',
               ];
             };
+            readonly OutboxStatus: {
+              readonly kind: 'valueSet';
+              readonly values: readonly ['PENDING', 'PROCESSING', 'PUBLISHED'];
+            };
           };
         };
       };
@@ -574,6 +735,10 @@ type ContractBase = Omit<
   readonly targetFamily: 'sql';
   readonly roots: {
     readonly countries: { readonly namespace: 'public' & NamespaceId; readonly model: 'Country' };
+    readonly outbox_events: {
+      readonly namespace: 'public' & NamespaceId;
+      readonly model: 'OutboxEvent';
+    };
   };
   readonly domain: {
     readonly namespaces: {
@@ -712,6 +877,107 @@ type ContractBase = Omit<
               };
             };
           };
+          readonly OutboxEvent: {
+            readonly fields: {
+              readonly aggregateId: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly attempts: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/int4@1' };
+              };
+              readonly availableAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly createdAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly eventType: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly id: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/uuid@1' };
+              };
+              readonly lastError: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly lockedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly lockedBy: {
+                readonly nullable: true;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly payload: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/jsonb@1' };
+              };
+              readonly publishedAt: {
+                readonly nullable: true;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+              readonly status: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly topic: {
+                readonly nullable: false;
+                readonly type: { readonly kind: 'scalar'; readonly codecId: 'pg/text@1' };
+              };
+              readonly updatedAt: {
+                readonly nullable: false;
+                readonly type: {
+                  readonly kind: 'scalar';
+                  readonly codecId: 'pg/timestamptz-date@1';
+                  readonly typeParams: { readonly precision: 3 };
+                };
+              };
+            };
+            readonly relations: Record<string, never>;
+            readonly storage: {
+              readonly table: 'outbox_events';
+              readonly namespaceId: 'public';
+              readonly fields: {
+                readonly aggregateId: { readonly column: 'aggregate_id' };
+                readonly attempts: { readonly column: 'attempts' };
+                readonly availableAt: { readonly column: 'available_at' };
+                readonly createdAt: { readonly column: 'created_at' };
+                readonly eventType: { readonly column: 'event_type' };
+                readonly id: { readonly column: 'id' };
+                readonly lastError: { readonly column: 'last_error' };
+                readonly lockedAt: { readonly column: 'locked_at' };
+                readonly lockedBy: { readonly column: 'locked_by' };
+                readonly payload: { readonly column: 'payload' };
+                readonly publishedAt: { readonly column: 'published_at' };
+                readonly status: { readonly column: 'status' };
+                readonly topic: { readonly column: 'topic' };
+                readonly updatedAt: { readonly column: 'updated_at' };
+              };
+            };
+          };
         };
         readonly enum: {
           readonly CountryStatus: {
@@ -725,6 +991,14 @@ type ContractBase = Omit<
               { readonly name: 'DISCONTINUED'; readonly value: 'DISCONTINUED' },
             ];
           };
+          readonly OutboxStatus: {
+            readonly codecId: 'pg/text@1';
+            readonly members: readonly [
+              { readonly name: 'PENDING'; readonly value: 'PENDING' },
+              { readonly name: 'PROCESSING'; readonly value: 'PROCESSING' },
+              { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
+            ];
+          };
         };
         readonly enumMemberTypes?: {
           readonly CountryStatus: readonly [
@@ -734,6 +1008,11 @@ type ContractBase = Omit<
             { readonly name: 'RESTRICTED'; readonly value: 'RESTRICTED' },
             { readonly name: 'SUSPENDED'; readonly value: 'SUSPENDED' },
             { readonly name: 'DISCONTINUED'; readonly value: 'DISCONTINUED' },
+          ];
+          readonly OutboxStatus: readonly [
+            { readonly name: 'PENDING'; readonly value: 'PENDING' },
+            { readonly name: 'PROCESSING'; readonly value: 'PROCESSING' },
+            { readonly name: 'PUBLISHED'; readonly value: 'PUBLISHED' },
           ];
         };
       };
@@ -785,6 +1064,26 @@ type ContractBase = Omit<
           };
           readonly ref: {
             readonly entry: 'countries';
+            readonly field: 'updated_at';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onCreate: { readonly id: 'uuidv7'; readonly kind: 'generator' };
+          readonly ref: {
+            readonly entry: 'outbox_events';
+            readonly field: 'id';
+            readonly namespace: 'public';
+          };
+        },
+        {
+          readonly onUpdate: {
+            readonly id: 'timestampNow';
+            readonly kind: 'generator';
+            readonly params: { readonly precision: 3 };
+          };
+          readonly ref: {
+            readonly entry: 'outbox_events';
             readonly field: 'updated_at';
             readonly namespace: 'public';
           };

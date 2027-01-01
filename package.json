@@ -24,7 +24,13 @@
     "format": "prettier . --write",
     "format:check": "prettier . --check",
     "clean": "turbo run clean",
-    "prepare": "husky"
+    "prepare": "husky",
+    "infra:up": "docker compose -f infrastructure/docker/compose.yaml up -d",
+    "infra:down": "docker compose -f infrastructure/docker/compose.yaml down",
+    "infra:restart": "docker compose -f infrastructure/docker/compose.yaml restart",
+    "infra:status": "docker compose -f infrastructure/docker/compose.yaml ps",
+    "infra:logs": "docker compose -f infrastructure/docker/compose.yaml logs -f",
+    "redis:cli": "docker compose -f infrastructure/docker/compose.yaml exec redis redis-cli"
   },
   "devEngines": {
     "packageManager": {
