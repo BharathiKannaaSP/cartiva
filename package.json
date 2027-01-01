@@ -7,7 +7,7 @@
   "type": "module",
   "author": "Bharathi Kannaa S P",
   "engines": {
-    "node": ">=26.15.1 <27",
+    "node": ">=26 <27",
     "pnpm": ">=12.31.0 <13"
   },
   "packageManager": "pnpm@12.31.0",
