@@ -1,0 +1,576 @@
+{
+  "formatVersion": 1,
+  "targetFamily": "sql",
+  "target": "postgres",
+  "profileHash": "920532fde7341fbe4f5288c999ab3fa01252b7c83634ff4234ad3e8c751e2cc7",
+  "roots": {
+    "countries": {
+      "model": "Country",
+      "namespace": "public"
+    }
+  },
+  "domain": {
+    "namespaces": {
+      "public": {
+        "enum": {
+          "CountryStatus": {
+            "codecId": "pg/text@1",
+            "members": [
+              {
+                "name": "UNAVAILABLE",
+                "value": "UNAVAILABLE"
+              },
+              {
+                "name": "PLANNED",
+                "value": "PLANNED"
+              },
+              {
+                "name": "ACTIVE",
+                "value": "ACTIVE"
+              },
+              {
+                "name": "RESTRICTED",
+                "value": "RESTRICTED"
+              },
+              {
+                "name": "SUSPENDED",
+                "value": "SUSPENDED"
+              },
+              {
+                "name": "DISCONTINUED",
+                "value": "DISCONTINUED"
+              }
+            ]
+          }
+        },
+        "models": {
+          "Country": {
+            "fields": {
+              "adminEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "alpha3Code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 3
+                  }
+                }
+              },
+              "code": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 2
+                  }
+                }
+              },
+              "createdAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "currencies": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultCurrency": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultLanguage": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "defaultTimezone": {
+                "nullable": true,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                }
+              },
+              "id": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/uuid@1",
+                  "kind": "scalar"
+                }
+              },
+              "languages": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "name": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
+                }
+              },
+              "nativeName": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 150
+                  }
+                }
+              },
+              "numericCode": {
+                "nullable": false,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 3
+                  }
+                }
+              },
+              "phoneCode": {
+                "nullable": true,
+                "type": {
+                  "codecId": "sql/varchar@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "length": 10
+                  }
+                }
+              },
+              "status": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/text@1",
+                  "kind": "scalar"
+                },
+                "valueSet": {
+                  "entityKind": "enum",
+                  "entityName": "CountryStatus",
+                  "namespaceId": "public",
+                  "plane": "domain"
+                }
+              },
+              "storefrontEnabled": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/bool@1",
+                  "kind": "scalar"
+                }
+              },
+              "timezones": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/jsonb@1",
+                  "kind": "scalar"
+                }
+              },
+              "updatedAt": {
+                "nullable": false,
+                "type": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "kind": "scalar",
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              }
+            },
+            "relations": {},
+            "storage": {
+              "fields": {
+                "adminEnabled": {
+                  "column": "admin_enabled"
+                },
+                "alpha3Code": {
+                  "column": "alpha3_code"
+                },
+                "code": {
+                  "column": "code"
+                },
+                "createdAt": {
+                  "column": "created_at"
+                },
+                "currencies": {
+                  "column": "currencies"
+                },
+                "defaultCurrency": {
+                  "column": "default_currency"
+                },
+                "defaultLanguage": {
+                  "column": "default_language"
+                },
+                "defaultTimezone": {
+                  "column": "default_timezone"
+                },
+                "id": {
+                  "column": "id"
+                },
+                "languages": {
+                  "column": "languages"
+                },
+                "name": {
+                  "column": "name"
+                },
+                "nativeName": {
+                  "column": "native_name"
+                },
+                "numericCode": {
+                  "column": "numeric_code"
+                },
+                "phoneCode": {
+                  "column": "phone_code"
+                },
+                "status": {
+                  "column": "status"
+                },
+                "storefrontEnabled": {
+                  "column": "storefront_enabled"
+                },
+                "timezones": {
+                  "column": "timezones"
+                },
+                "updatedAt": {
+                  "column": "updated_at"
+                }
+              },
+              "namespaceId": "public",
+              "table": "countries"
+            }
+          }
+        }
+      }
+    }
+  },
+  "storage": {
+    "namespaces": {
+      "public": {
+        "entries": {
+          "table": {
+            "countries": {
+              "checks": [
+                {
+                  "expression": "\"status\" IN ('UNAVAILABLE', 'PLANNED', 'ACTIVE', 'RESTRICTED', 'SUSPENDED', 'DISCONTINUED')",
+                  "name": "countries_status_check_6d4773eb",
+                  "prefix": "countries_status_check"
+                },
+                {
+                  "expression": "alpha3_code ~ '^[A-Z]{3}$'",
+                  "name": "country_alpha3_format_889ef5ba",
+                  "prefix": "country_alpha3_format"
+                },
+                {
+                  "expression": "code ~ '^[A-Z]{2}$'",
+                  "name": "country_code_format_2040fd6d",
+                  "prefix": "country_code_format"
+                },
+                {
+                  "expression": "jsonb_typeof(languages) = 'array' AND jsonb_typeof(currencies) = 'array' AND jsonb_typeof(timezones) = 'array'",
+                  "name": "country_config_arrays_5566fe92",
+                  "prefix": "country_config_arrays"
+                },
+                {
+                  "expression": "(default_language IS NULL OR languages @> jsonb_build_array(jsonb_build_object('code', default_language))) AND (default_currency IS NULL OR currencies @> jsonb_build_array(jsonb_build_object('code', default_currency))) AND (default_timezone IS NULL OR timezones @> jsonb_build_array(default_timezone))",
+                  "name": "country_default_membership_0ddf5f43",
+                  "prefix": "country_default_membership"
+                },
+                {
+                  "expression": "numeric_code ~ '^[0-9]{3}$'",
+                  "name": "country_numeric_format_003c4511",
+                  "prefix": "country_numeric_format"
+                },
+                {
+                  "expression": "(status NOT IN ('ACTIVE', 'RESTRICTED') AND NOT admin_enabled AND NOT storefront_enabled) OR (default_language IS NOT NULL AND default_currency IS NOT NULL AND default_timezone IS NOT NULL)",
+                  "name": "country_operational_defaults_c7e0925d",
+                  "prefix": "country_operational_defaults"
+                },
+                {
+                  "expression": "(NOT admin_enabled OR status IN ('PLANNED', 'ACTIVE', 'RESTRICTED')) AND (NOT storefront_enabled OR status = 'ACTIVE')",
+                  "name": "country_platform_status_a11e5933",
+                  "prefix": "country_platform_status"
+                }
+              ],
+              "columns": {
+                "admin_enabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "alpha3_code": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 3
+                  }
+                },
+                "code": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 2
+                  }
+                },
+                "created_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                },
+                "currencies": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "nullable": false
+                },
+                "default_currency": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "default_language": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "default_timezone": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "nullable": true
+                },
+                "id": {
+                  "codecId": "pg/uuid@1",
+                  "dataType": "pg/uuid",
+                  "nullable": false
+                },
+                "languages": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "nullable": false
+                },
+                "name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 150
+                  }
+                },
+                "native_name": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 150
+                  }
+                },
+                "numeric_code": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": false,
+                  "typeParams": {
+                    "length": 3
+                  }
+                },
+                "phone_code": {
+                  "codecId": "sql/varchar@1",
+                  "dataType": "pg/varchar",
+                  "nullable": true,
+                  "typeParams": {
+                    "length": 10
+                  }
+                },
+                "status": {
+                  "codecId": "pg/text@1",
+                  "dataType": "pg/text",
+                  "default": {
+                    "kind": "literal",
+                    "value": "UNAVAILABLE"
+                  },
+                  "nullable": false,
+                  "valueSet": {
+                    "entityKind": "valueSet",
+                    "entityName": "CountryStatus",
+                    "namespaceId": "public",
+                    "plane": "storage"
+                  }
+                },
+                "storefront_enabled": {
+                  "codecId": "pg/bool@1",
+                  "dataType": "pg/bool",
+                  "default": {
+                    "kind": "literal",
+                    "value": false
+                  },
+                  "nullable": false
+                },
+                "timezones": {
+                  "codecId": "pg/jsonb@1",
+                  "dataType": "pg/jsonb",
+                  "default": {
+                    "kind": "literal",
+                    "value": []
+                  },
+                  "nullable": false
+                },
+                "updated_at": {
+                  "codecId": "pg/timestamptz-date@1",
+                  "dataType": "pg/timestamptz",
+                  "default": {
+                    "expression": "now()",
+                    "kind": "function"
+                  },
+                  "nullable": false,
+                  "typeParams": {
+                    "precision": 3
+                  }
+                }
+              },
+              "foreignKeys": [],
+              "indexes": [],
+              "primaryKey": {
+                "columns": ["id"]
+              },
+              "uniques": [
+                {
+                  "columns": ["alpha3_code"]
+                },
+                {
+                  "columns": ["code"]
+                },
+                {
+                  "columns": ["numeric_code"]
+                }
+              ]
+            }
+          },
+          "valueSet": {
+            "CountryStatus": {
+              "kind": "valueSet",
+              "values": [
+                "UNAVAILABLE",
+                "PLANNED",
+                "ACTIVE",
+                "RESTRICTED",
+                "SUSPENDED",
+                "DISCONTINUED"
+              ]
+            }
+          }
+        },
+        "id": "public",
+        "kind": "postgres-schema"
+      }
+    },
+    "storageHash": "c380ada6d9736ba3f141704c90c4e43a1f1078b61c3683339f40badb2a142dc2"
+  },
+  "execution": {
+    "executionHash": "2b3aa903b2152bf7a2557dd0d5748a1e2dcd669fc12fb6f5abcd357720764c84",
+    "mutations": {
+      "defaults": [
+        {
+          "onCreate": {
+            "id": "uuidv7",
+            "kind": "generator"
+          },
+          "ref": {
+            "entry": "countries",
+            "field": "id",
+            "namespace": "public"
+          }
+        },
+        {
+          "onUpdate": {
+            "id": "timestampNow",
+            "kind": "generator",
+            "params": {
+              "precision": 3
+            }
+          },
+          "ref": {
+            "entry": "countries",
+            "field": "updated_at",
+            "namespace": "public"
+          }
+        }
+      ]
+    }
+  },
+  "requiredCapabilities": [
+    "conn.interactiveTransactions",
+    "db.checkConstraint",
+    "db.defaultInInsert",
+    "db.distinctOn",
+    "db.forKeyShare",
+    "db.forNoKeyUpdate",
+    "db.forShare",
+    "db.forUpdate",
+    "db.fullJoin",
+    "db.indexNullsOrder",
+    "db.insertOnConflictSkip",
+    "db.insertOnConflictTarget",
+    "db.insertOnConflictWithoutTarget",
+    "db.jsonAgg",
+    "db.jsonAggWithoutTruncation",
+    "db.lateral",
+    "db.lockNowait",
+    "db.lockOf",
+    "db.lockSkipLocked",
+    "db.outerReferencesInDerivedTables",
+    "db.returning",
+    "db.rightJoin",
+    "db.scalarList"
+  ],
+  "extensions": {},
+  "meta": {},
+  "_generated": {
+    "warning": "⚠️  GENERATED FILE - DO NOT EDIT",
+    "message": "This file is automatically generated by \"prisma contract emit\".",
+    "regenerate": "To regenerate, run: prisma contract emit"
+  }
+}

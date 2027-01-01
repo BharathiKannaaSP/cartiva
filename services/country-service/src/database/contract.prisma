@@ -1,0 +1,50 @@
+// use prisma-8
+capabilities {
+  +postgres18
+  +postgresDriver
+}
+
+enum CountryStatus {
+  UNAVAILABLE
+  PLANNED
+  ACTIVE
+  RESTRICTED
+  SUSPENDED
+  DISCONTINUED
+}
+
+model Country {
+  id                Uuid                                   @id @onCreate(uuid(7))
+  code              String(storage: varchar, length: 2)    @unique
+  alpha3Code        String(storage: varchar, length: 3)    @unique @map("alpha3_code")
+  numericCode       String(storage: varchar, length: 3)    @unique @map("numeric_code")
+  name              String(storage: varchar, length: 150)
+  nativeName        String(storage: varchar, length: 150)? @map("native_name")
+  phoneCode         String(storage: varchar, length: 10)?  @map("phone_code")
+
+  status            CountryStatus                          @default(UNAVAILABLE)
+  adminEnabled      Boolean                                @default(false) @map("admin_enabled")
+  storefrontEnabled Boolean                                @default(false) @map("storefront_enabled")
+
+  createdAt         DateTime                               @default(now()) @map("created_at")
+  updatedAt         DateTime                               @default(now()) @onUpdate(now()) @map("updated_at")
+
+
+
+  @@check(expression: sql`code ~ '^[A-Z]{2}$'`, name: 'country_code_format')
+  @@check(expression: sql`alpha3_code ~ '^[A-Z]{3}$'`, name: "country_alpha3_format")
+  @@check(expression: sql`numeric_code ~ '^[0-9]{3}$'`, name: "country_numeric_format")
+  languages       Jsonb @default(json`[]`)
+  currencies      Jsonb @default(json`[]`)
+  timezones       Jsonb @default(json`[]`)
+  defaultLanguage String? @map("default_language")
+  defaultCurrency String? @map("default_currency")
+  defaultTimezone String? @map("default_timezone")
+
+  @@check(expression: sql`jsonb_typeof(languages) = 'array' AND jsonb_typeof(currencies) = 'array' AND jsonb_typeof(timezones) = 'array'`, name: "country_config_arrays")
+  @@check(expression: sql`(NOT admin_enabled OR status IN ('PLANNED', 'ACTIVE', 'RESTRICTED')) AND (NOT storefront_enabled OR status = 'ACTIVE')`, name: "country_platform_status")
+  @@check(expression: sql`(default_language IS NULL OR languages @> jsonb_build_array(jsonb_build_object('code', default_language))) AND (default_currency IS NULL OR currencies @> jsonb_build_array(jsonb_build_object('code', default_currency))) AND (default_timezone IS NULL OR timezones @> jsonb_build_array(default_timezone))`, name: "country_default_membership")
+  @@check(expression: sql`(status NOT IN ('ACTIVE', 'RESTRICTED') AND NOT admin_enabled AND NOT storefront_enabled) OR (default_language IS NOT NULL AND default_currency IS NOT NULL AND default_timezone IS NOT NULL)`, name: "country_operational_defaults")
+
+  @@map("countries")
+}

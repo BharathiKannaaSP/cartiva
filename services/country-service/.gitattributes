@@ -1,0 +1,6 @@
+src/database/contract.json linguist-generated
+src/database/contract.d.ts linguist-generated
+src/database/ops.json linguist-generated
+src/database/migration.json linguist-generated
+migrations/snapshots/**/contract.json linguist-generated
+migrations/snapshots/**/contract.d.ts linguist-generated

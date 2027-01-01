@@ -1,0 +1,28 @@
+{
+  "name": "@cartiva/schemas",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    "./country": {
+      "types": "./dist/country.schema.d.ts",
+      "import": "./dist/country.schema.js"
+    },
+    "./pagination": {
+      "types": "./dist/pagination.schema.d.ts",
+      "import": "./dist/pagination.schema.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc --project tsconfig.json",
+    "dev": "tsc --watch",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cartiva/typescript-config": "workspace:*",
+    "typescript": "7.1.2"
+  }
+}

@@ -1,0 +1,46 @@
+{
+  "name": "@cartiva/country-service",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Country and regional configuration service for Cartiva",
+  "license": "UNLICENSED",
+  "type": "module",
+  "scripts": {
+    "dev": "tsc-watch --onSuccess \"node --env-file-if-exists=.env.local --enable-source-maps dist/main.js\"",
+    "build": "tsc --project tsconfig.json",
+    "start": "node --enable-source-maps dist/main.js",
+    "typecheck": "tsc --noEmit",
+    "db:migrate": "pnpm build && node --env-file=.env.local dist/database/migrate.js latest",
+    "db:migrate:up": "pnpm build && node --env-file=.env.local dist/database/migrate.js up",
+    "db:migrate:down": "pnpm build && node --env-file=.env.local dist/database/migrate.js down",
+    "db:migrate:status": "pnpm build && node --env-file=.env.local dist/database/migrate.js status",
+    "db:migrate:test": "pnpm build && node --env-file=.env.test dist/database/migrate.js latest",
+    "db:migrate:prod": "node dist/database/migrate.js latest",
+    "contract:emit": "prisma contract emit"
+  },
+  "dependencies": {
+    "@cartiva/schemas": "workspace:*",
+    "@nestjs/common": "12.8.0",
+    "@nestjs/core": "12.8.0",
+    "@nestjs/platform-express": "12.8.0",
+    "@prisma/orm-family-sql": "8.0.1",
+    "@prisma/orm-framework": "8.0.1",
+    "@prisma/orm-postgres": "8.0.1",
+    "@prisma/orm-target-postgres": "8.0.1",
+    "@prisma/orm-toolchain": "8.0.1",
+    "dotenv": "18.0.10",
+    "pg": "8.23.1",
+    "reflect-metadata": "0.2.2",
+    "rxjs": "7.8.2",
+    "temporal-polyfill": "1.0.9",
+    "zod": "4.6.7"
+  },
+  "devDependencies": {
+    "@cartiva/typescript-config": "workspace:*",
+    "@types/node": "26.6.12",
+    "@types/pg": "8.23.1",
+    "prisma": "8.0.1",
+    "tsc-watch": "8.0.0",
+    "typescript": "7.1.2"
+  }
+}
