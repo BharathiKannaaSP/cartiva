@@ -12,6 +12,7 @@
     "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
+    "@cartiva/schemas": "workspace:*",
     "@cartiva/ui": "workspace:*",
     "lucide-react": "1.97.0",
     "next": "16.5.3",

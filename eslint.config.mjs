@@ -20,6 +20,7 @@ export default defineConfig(
     '**/*.generated.*',
     '**/next-env.d.ts',
     '**/*.min.js',
+    '**/contract.d.ts',
   ]),
 
   ...base,

@@ -1,0 +1,1339 @@
+[
+  {
+    "id": "schema.public",
+    "label": "Create schema \"public\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres"
+    },
+    "precheck": [],
+    "execute": [
+      {
+        "description": "Create schema \"public\"",
+        "sql": "CREATE SCHEMA IF NOT EXISTS \"public\"",
+        "params": []
+      }
+    ],
+    "postcheck": []
+  },
+  {
+    "id": "table.countries",
+    "label": "Create table \"countries\"",
+    "summary": "Creates table \"countries\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "countries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"countries\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"countries\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"countries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"countries\"",
+        "sql": "CREATE TABLE \"public\".\"countries\" (\n  \"admin_enabled\" bool DEFAULT false NOT NULL,\n  \"alpha3_code\" character varying(3) NOT NULL,\n  \"code\" character varying(2) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" character varying(150) NOT NULL,\n  \"native_name\" character varying(150),\n  \"numeric_code\" character varying(3) NOT NULL,\n  \"phone_code\" character varying(10),\n  \"status\" text DEFAULT 'UNAVAILABLE' NOT NULL,\n  \"storefront_enabled\" bool DEFAULT false NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"countries_status_check_6d4773eb\" CHECK (\"status\" IN ('UNAVAILABLE', 'PLANNED', 'ACTIVE', 'RESTRICTED', 'SUSPENDED', 'DISCONTINUED')),\n  CONSTRAINT \"country_alpha3_format_889ef5ba\" CHECK (alpha3_code ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"country_code_format_2040fd6d\" CHECK (code ~ '^[A-Z]{2}$'),\n  CONSTRAINT \"country_numeric_format_003c4511\" CHECK (numeric_code ~ '^[0-9]{3}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"countries\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"countries\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"countries\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.country_currencies",
+    "label": "Create table \"country_currencies\"",
+    "summary": "Creates table \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"country_currencies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_currencies\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"country_currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"country_currencies\"",
+        "sql": "CREATE TABLE \"public\".\"country_currencies\" (\n  \"country_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"currency_id\" uuid NOT NULL,\n  \"is_default\" bool DEFAULT false NOT NULL,\n  \"is_enabled\" bool DEFAULT true NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"country_id\", \"currency_id\"),\n  CONSTRAINT \"default_currency_enabled_c767f69a\" CHECK (NOT is_default OR is_enabled)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"country_currencies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"country_currencies\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"country_currencies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.country_languages",
+    "label": "Create table \"country_languages\"",
+    "summary": "Creates table \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"country_languages\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_languages\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"country_languages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"country_languages\"",
+        "sql": "CREATE TABLE \"public\".\"country_languages\" (\n  \"country_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"is_default\" bool DEFAULT false NOT NULL,\n  \"is_enabled\" bool DEFAULT true NOT NULL,\n  \"language_id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"country_id\", \"language_id\"),\n  CONSTRAINT \"default_language_enabled_c767f69a\" CHECK (NOT is_default OR is_enabled)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"country_languages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"country_languages\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"country_languages\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.country_timezones",
+    "label": "Create table \"country_timezones\"",
+    "summary": "Creates table \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"country_timezones\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_timezones\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"country_timezones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"country_timezones\"",
+        "sql": "CREATE TABLE \"public\".\"country_timezones\" (\n  \"country_id\" uuid NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"is_default\" bool DEFAULT false NOT NULL,\n  \"is_enabled\" bool DEFAULT true NOT NULL,\n  \"timezone_id\" uuid NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"country_id\", \"timezone_id\"),\n  CONSTRAINT \"default_timezone_enabled_c767f69a\" CHECK (NOT is_default OR is_enabled)\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"country_timezones\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"country_timezones\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"country_timezones\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.currencies",
+    "label": "Create table \"currencies\"",
+    "summary": "Creates table \"currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"currencies\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"currencies\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"currencies\"",
+        "sql": "CREATE TABLE \"public\".\"currencies\" (\n  \"code\" character varying(3) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"minor_unit\" int2 NOT NULL,\n  \"name\" character varying(100) NOT NULL,\n  \"numeric_code\" character varying(3) NOT NULL,\n  \"symbol\" character varying(16) NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"currency_code_format_e2023756\" CHECK (code ~ '^[A-Z]{3}$'),\n  CONSTRAINT \"currency_minor_unit_range_6ddeb8de\" CHECK (minor_unit BETWEEN 0 AND 4),\n  CONSTRAINT \"currency_numeric_format_003c4511\" CHECK (numeric_code ~ '^[0-9]{3}$')\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"currencies\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"currencies\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"currencies\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.languages",
+    "label": "Create table \"languages\"",
+    "summary": "Creates table \"languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"languages\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"languages\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"languages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"languages\"",
+        "sql": "CREATE TABLE \"public\".\"languages\" (\n  \"code\" character varying(35) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"direction\" text DEFAULT 'ltr' NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" character varying(100) NOT NULL,\n  \"native_name\" character varying(100) NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"languages_direction_check_ab18ee20\" CHECK (\"direction\" IN ('ltr', 'rtl'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"languages\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"languages\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"languages\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "table.timezones",
+    "label": "Create table \"timezones\"",
+    "summary": "Creates table \"timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"timezones\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"timezones\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"timezones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"timezones\"",
+        "sql": "CREATE TABLE \"public\".\"timezones\" (\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"name\" character varying(100) NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\")\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"timezones\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"timezones\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"timezones\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "unique.countries.countries_alpha3_code_key",
+    "label": "Add unique constraint on \"countries\" (alpha3_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "countries_alpha3_code_key",
+        "table": "countries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"countries_alpha3_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["countries_alpha3_code_key", "public", "\"public\".\"countries\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"countries_alpha3_code_key\" on \"countries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"countries_alpha3_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"countries\" ADD CONSTRAINT \"countries_alpha3_code_key\" UNIQUE (\"alpha3_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"countries_alpha3_code_key\" exists on (alpha3_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "countries_alpha3_code_key",
+          "public",
+          "\"public\".\"countries\"",
+          "u",
+          "[\"alpha3_code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.countries.countries_code_key",
+    "label": "Add unique constraint on \"countries\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "countries_code_key",
+        "table": "countries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"countries_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["countries_code_key", "public", "\"public\".\"countries\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"countries_code_key\" on \"countries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"countries_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"countries\" ADD CONSTRAINT \"countries_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"countries_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": ["countries_code_key", "public", "\"public\".\"countries\"", "u", "[\"code\"]"]
+      }
+    ]
+  },
+  {
+    "id": "unique.countries.countries_numeric_code_key",
+    "label": "Add unique constraint on \"countries\" (numeric_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "countries_numeric_code_key",
+        "table": "countries"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"countries_numeric_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["countries_numeric_code_key", "public", "\"public\".\"countries\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"countries_numeric_code_key\" on \"countries\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"countries_numeric_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"countries\" ADD CONSTRAINT \"countries_numeric_code_key\" UNIQUE (\"numeric_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"countries_numeric_code_key\" exists on (numeric_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "countries_numeric_code_key",
+          "public",
+          "\"public\".\"countries\"",
+          "u",
+          "[\"numeric_code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.currencies.currencies_code_key",
+    "label": "Add unique constraint on \"currencies\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "currencies_code_key",
+        "table": "currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"currencies_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["currencies_code_key", "public", "\"public\".\"currencies\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"currencies_code_key\" on \"currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"currencies_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"currencies\" ADD CONSTRAINT \"currencies_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"currencies_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": ["currencies_code_key", "public", "\"public\".\"currencies\"", "u", "[\"code\"]"]
+      }
+    ]
+  },
+  {
+    "id": "unique.currencies.currencies_numeric_code_key",
+    "label": "Add unique constraint on \"currencies\" (numeric_code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "currencies_numeric_code_key",
+        "table": "currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"currencies_numeric_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["currencies_numeric_code_key", "public", "\"public\".\"currencies\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"currencies_numeric_code_key\" on \"currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"currencies_numeric_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"currencies\" ADD CONSTRAINT \"currencies_numeric_code_key\" UNIQUE (\"numeric_code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"currencies_numeric_code_key\" exists on (numeric_code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": [
+          "currencies_numeric_code_key",
+          "public",
+          "\"public\".\"currencies\"",
+          "u",
+          "[\"numeric_code\"]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "unique.languages.languages_code_key",
+    "label": "Add unique constraint on \"languages\" (code)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "languages_code_key",
+        "table": "languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"languages_code_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["languages_code_key", "public", "\"public\".\"languages\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"languages_code_key\" on \"languages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"languages_code_key\"",
+        "sql": "ALTER TABLE \"public\".\"languages\" ADD CONSTRAINT \"languages_code_key\" UNIQUE (\"code\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"languages_code_key\" exists on (code)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": ["languages_code_key", "public", "\"public\".\"languages\"", "u", "[\"code\"]"]
+      }
+    ]
+  },
+  {
+    "id": "unique.timezones.timezones_name_key",
+    "label": "Add unique constraint on \"timezones\" (name)",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "unique",
+        "name": "timezones_name_key",
+        "table": "timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure constraint \"timezones_name_key\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": ["timezones_name_key", "public", "\"public\".\"timezones\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "constraint \"timezones_name_key\" on \"timezones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add unique constraint \"timezones_name_key\"",
+        "sql": "ALTER TABLE \"public\".\"timezones\" ADD CONSTRAINT \"timezones_name_key\" UNIQUE (\"name\")"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify unique constraint \"timezones_name_key\" exists on (name)",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb)) AS \"result\"",
+        "params": ["timezones_name_key", "public", "\"public\".\"timezones\"", "u", "[\"name\"]"]
+      }
+    ]
+  },
+  {
+    "id": "index.country_currencies.country_currencies_country_id_idx_30642658",
+    "label": "Create index \"country_currencies_country_id_idx_30642658\" on \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_currencies_country_id_idx_30642658",
+        "table": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_currencies_country_id_idx_30642658\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_currencies_country_id_idx_30642658\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_currencies_country_id_idx_30642658\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_currencies_country_id_idx_30642658\"",
+        "sql": "CREATE INDEX \"country_currencies_country_id_idx_30642658\" ON \"public\".\"country_currencies\" (\"country_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_currencies_country_id_idx_30642658\" exists on \"country_currencies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_currencies_country_id_idx_30642658\"",
+          "i",
+          "I",
+          "\"public\".\"country_currencies\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_currencies.country_currencies_currency_id_idx_3e048319",
+    "label": "Create index \"country_currencies_currency_id_idx_3e048319\" on \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_currencies_currency_id_idx_3e048319",
+        "table": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_currencies_currency_id_idx_3e048319\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_currencies_currency_id_idx_3e048319\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_currencies_currency_id_idx_3e048319\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_currencies_currency_id_idx_3e048319\"",
+        "sql": "CREATE INDEX \"country_currencies_currency_id_idx_3e048319\" ON \"public\".\"country_currencies\" (\"currency_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_currencies_currency_id_idx_3e048319\" exists on \"country_currencies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_currencies_currency_id_idx_3e048319\"",
+          "i",
+          "I",
+          "\"public\".\"country_currencies\"",
+          "btree",
+          "[\"currency_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_currencies.country_default_currency_14f42c70",
+    "label": "Create index \"country_default_currency_14f42c70\" on \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_default_currency_14f42c70",
+        "table": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_default_currency_14f42c70\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_default_currency_14f42c70\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_default_currency_14f42c70\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_default_currency_14f42c70\"",
+        "sql": "CREATE UNIQUE INDEX \"country_default_currency_14f42c70\" ON \"public\".\"country_currencies\" (\"country_id\") WHERE (is_default = true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_default_currency_14f42c70\" exists on \"country_currencies\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_default_currency_14f42c70\"",
+          "i",
+          "I",
+          "\"public\".\"country_currencies\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_languages.country_default_language_14f42c70",
+    "label": "Create index \"country_default_language_14f42c70\" on \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_default_language_14f42c70",
+        "table": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_default_language_14f42c70\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_default_language_14f42c70\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_default_language_14f42c70\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_default_language_14f42c70\"",
+        "sql": "CREATE UNIQUE INDEX \"country_default_language_14f42c70\" ON \"public\".\"country_languages\" (\"country_id\") WHERE (is_default = true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_default_language_14f42c70\" exists on \"country_languages\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_default_language_14f42c70\"",
+          "i",
+          "I",
+          "\"public\".\"country_languages\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_languages.country_languages_country_id_idx_30642658",
+    "label": "Create index \"country_languages_country_id_idx_30642658\" on \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_languages_country_id_idx_30642658",
+        "table": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_languages_country_id_idx_30642658\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_languages_country_id_idx_30642658\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_languages_country_id_idx_30642658\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_languages_country_id_idx_30642658\"",
+        "sql": "CREATE INDEX \"country_languages_country_id_idx_30642658\" ON \"public\".\"country_languages\" (\"country_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_languages_country_id_idx_30642658\" exists on \"country_languages\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_languages_country_id_idx_30642658\"",
+          "i",
+          "I",
+          "\"public\".\"country_languages\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_languages.country_languages_language_id_idx_62e532b1",
+    "label": "Create index \"country_languages_language_id_idx_62e532b1\" on \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_languages_language_id_idx_62e532b1",
+        "table": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_languages_language_id_idx_62e532b1\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_languages_language_id_idx_62e532b1\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_languages_language_id_idx_62e532b1\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_languages_language_id_idx_62e532b1\"",
+        "sql": "CREATE INDEX \"country_languages_language_id_idx_62e532b1\" ON \"public\".\"country_languages\" (\"language_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_languages_language_id_idx_62e532b1\" exists on \"country_languages\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_languages_language_id_idx_62e532b1\"",
+          "i",
+          "I",
+          "\"public\".\"country_languages\"",
+          "btree",
+          "[\"language_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_timezones.country_default_timezone_14f42c70",
+    "label": "Create index \"country_default_timezone_14f42c70\" on \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_default_timezone_14f42c70",
+        "table": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_default_timezone_14f42c70\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_default_timezone_14f42c70\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_default_timezone_14f42c70\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_default_timezone_14f42c70\"",
+        "sql": "CREATE UNIQUE INDEX \"country_default_timezone_14f42c70\" ON \"public\".\"country_timezones\" (\"country_id\") WHERE (is_default = true)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_default_timezone_14f42c70\" exists on \"country_timezones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND \"i\".\"indisunique\" AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NOT NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_default_timezone_14f42c70\"",
+          "i",
+          "I",
+          "\"public\".\"country_timezones\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_timezones.country_timezones_country_id_idx_30642658",
+    "label": "Create index \"country_timezones_country_id_idx_30642658\" on \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_timezones_country_id_idx_30642658",
+        "table": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_timezones_country_id_idx_30642658\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_timezones_country_id_idx_30642658\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_timezones_country_id_idx_30642658\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_timezones_country_id_idx_30642658\"",
+        "sql": "CREATE INDEX \"country_timezones_country_id_idx_30642658\" ON \"public\".\"country_timezones\" (\"country_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_timezones_country_id_idx_30642658\" exists on \"country_timezones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_timezones_country_id_idx_30642658\"",
+          "i",
+          "I",
+          "\"public\".\"country_timezones\"",
+          "btree",
+          "[\"country_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.country_timezones.country_timezones_timezone_id_idx_1afdd975",
+    "label": "Create index \"country_timezones_timezone_id_idx_1afdd975\" on \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "country_timezones_timezone_id_idx_1afdd975",
+        "table": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"country_timezones_timezone_id_idx_1afdd975\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"country_timezones_timezone_id_idx_1afdd975\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"country_timezones_timezone_id_idx_1afdd975\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"country_timezones_timezone_id_idx_1afdd975\"",
+        "sql": "CREATE INDEX \"country_timezones_timezone_id_idx_1afdd975\" ON \"public\".\"country_timezones\" (\"timezone_id\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"country_timezones_timezone_id_idx_1afdd975\" exists on \"country_timezones\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"country_timezones_timezone_id_idx_1afdd975\"",
+          "i",
+          "I",
+          "\"public\".\"country_timezones\"",
+          "btree",
+          "[\"timezone_id\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_currencies.country_currencies_country_id_fkey",
+    "label": "Add foreign key \"country_currencies_country_id_fkey\" on \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_currencies_country_id_fkey",
+        "table": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_currencies_country_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_currencies_country_id_fkey",
+          "public",
+          "\"public\".\"country_currencies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_currencies_country_id_fkey\" on \"country_currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_currencies_country_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_currencies\"\nADD CONSTRAINT \"country_currencies_country_id_fkey\"\nFOREIGN KEY (\"country_id\")\nREFERENCES \"public\".\"countries\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_currencies_country_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_currencies_country_id_fkey",
+          "public",
+          "\"public\".\"country_currencies\"",
+          "f",
+          "[\"country_id\"]",
+          "\"public\".\"countries\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_currencies.country_currencies_currency_id_fkey",
+    "label": "Add foreign key \"country_currencies_currency_id_fkey\" on \"country_currencies\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_currencies_currency_id_fkey",
+        "table": "country_currencies"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_currencies_currency_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_currencies_currency_id_fkey",
+          "public",
+          "\"public\".\"country_currencies\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_currencies_currency_id_fkey\" on \"country_currencies\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_currencies_currency_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_currencies\"\nADD CONSTRAINT \"country_currencies_currency_id_fkey\"\nFOREIGN KEY (\"currency_id\")\nREFERENCES \"public\".\"currencies\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_currencies_currency_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_currencies_currency_id_fkey",
+          "public",
+          "\"public\".\"country_currencies\"",
+          "f",
+          "[\"currency_id\"]",
+          "\"public\".\"currencies\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_languages.country_languages_country_id_fkey",
+    "label": "Add foreign key \"country_languages_country_id_fkey\" on \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_languages_country_id_fkey",
+        "table": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_languages_country_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_languages_country_id_fkey",
+          "public",
+          "\"public\".\"country_languages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_languages_country_id_fkey\" on \"country_languages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_languages_country_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_languages\"\nADD CONSTRAINT \"country_languages_country_id_fkey\"\nFOREIGN KEY (\"country_id\")\nREFERENCES \"public\".\"countries\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_languages_country_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_languages_country_id_fkey",
+          "public",
+          "\"public\".\"country_languages\"",
+          "f",
+          "[\"country_id\"]",
+          "\"public\".\"countries\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_languages.country_languages_language_id_fkey",
+    "label": "Add foreign key \"country_languages_language_id_fkey\" on \"country_languages\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_languages_language_id_fkey",
+        "table": "country_languages"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_languages_language_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_languages_language_id_fkey",
+          "public",
+          "\"public\".\"country_languages\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_languages_language_id_fkey\" on \"country_languages\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_languages_language_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_languages\"\nADD CONSTRAINT \"country_languages_language_id_fkey\"\nFOREIGN KEY (\"language_id\")\nREFERENCES \"public\".\"languages\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_languages_language_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_languages_language_id_fkey",
+          "public",
+          "\"public\".\"country_languages\"",
+          "f",
+          "[\"language_id\"]",
+          "\"public\".\"languages\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_timezones.country_timezones_country_id_fkey",
+    "label": "Add foreign key \"country_timezones_country_id_fkey\" on \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_timezones_country_id_fkey",
+        "table": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_timezones_country_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_timezones_country_id_fkey",
+          "public",
+          "\"public\".\"country_timezones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_timezones_country_id_fkey\" on \"country_timezones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_timezones_country_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_timezones\"\nADD CONSTRAINT \"country_timezones_country_id_fkey\"\nFOREIGN KEY (\"country_id\")\nREFERENCES \"public\".\"countries\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_timezones_country_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_timezones_country_id_fkey",
+          "public",
+          "\"public\".\"country_timezones\"",
+          "f",
+          "[\"country_id\"]",
+          "\"public\".\"countries\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "foreignKey.country_timezones.country_timezones_timezone_id_fkey",
+    "label": "Add foreign key \"country_timezones_timezone_id_fkey\" on \"country_timezones\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "foreignKey",
+        "name": "country_timezones_timezone_id_fkey",
+        "table": "country_timezones"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure FK \"country_timezones_timezone_id_fkey\" does not exist",
+        "sql": "SELECT NOT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3))) AS \"result\"",
+        "params": [
+          "country_timezones_timezone_id_fkey",
+          "public",
+          "\"public\".\"country_timezones\""
+        ],
+        "expectation": {
+          "expects": "absent",
+          "object": "FK \"country_timezones_timezone_id_fkey\" on \"country_timezones\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "add FK \"country_timezones_timezone_id_fkey\"",
+        "sql": "ALTER TABLE \"public\".\"country_timezones\"\nADD CONSTRAINT \"country_timezones_timezone_id_fkey\"\nFOREIGN KEY (\"timezone_id\")\nREFERENCES \"public\".\"timezones\" (\"id\")\nON DELETE RESTRICT"
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify FK \"country_timezones_timezone_id_fkey\" exists with the planned columns, referenced table and actions",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_constraint\" AS \"c\" INNER JOIN \"pg_namespace\" AS \"n\" ON \"n\".\"oid\" = \"c\".\"connamespace\" WHERE (\"c\".\"conname\" = $1 AND \"n\".\"nspname\" = $2 AND \"c\".\"conrelid\" = to_regclass($3) AND \"c\".\"contype\" = $4 AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"conkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"conrelid\" AND key_attribute.attnum = key_column.attnum) = ($5)::jsonb AND \"c\".\"confrelid\" = to_regclass($6) AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"c\".\"confkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"c\".\"confrelid\" AND key_attribute.attnum = key_column.attnum) = ($7)::jsonb AND \"c\".\"confdeltype\" = $8 AND \"c\".\"confupdtype\" = $9)) AS \"result\"",
+        "params": [
+          "country_timezones_timezone_id_fkey",
+          "public",
+          "\"public\".\"country_timezones\"",
+          "f",
+          "[\"timezone_id\"]",
+          "\"public\".\"timezones\"",
+          "[\"id\"]",
+          "r",
+          "a"
+        ]
+      }
+    ]
+  }
+]
