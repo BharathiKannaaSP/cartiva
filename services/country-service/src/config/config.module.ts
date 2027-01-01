@@ -1,5 +1,5 @@
 import { Injectable, Module } from '@nestjs/common';
-import { readEnv } from './env.js';
+import { readEnv } from './env.validation.js';
 
 @Injectable()
 export class AppConfig {

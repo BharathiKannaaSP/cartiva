@@ -25,14 +25,6 @@ export class CountryController {
     private readonly countryService: CountryService,
   ) {}
 
-  @Post()
-  create(
-    @Body(new ZodValidationPipe(createCountrySchema))
-    input: CreateCountryInput,
-  ) {
-    return this.countryService.create(input);
-  }
-
   @Get()
   findAll(
     @Query(new ZodValidationPipe(listCountriesSchema))
@@ -41,12 +33,55 @@ export class CountryController {
     return this.countryService.findAll(input);
   }
 
+  @Get('resolve')
+  resolveCountry(
+    @Query(new ZodValidationPipe(resolveCountryQuerySchema))
+    query: ResolveCountryQuery,
+  ) {
+    return this.countryService.resolveCountry(query);
+  }
+
+  @Get('code/:code')
+  findByCode(@Param('code') code: string) {
+    return this.countryService.findByCode(code);
+  }
+
   @Get(':id')
   findById(
     @Param('id', new ZodValidationPipe(countryIdSchema))
     id: string,
   ) {
     return this.countryService.findById(id);
+  }
+
+  @Post()
+  create(
+    @Body(new ZodValidationPipe(createCountrySchema))
+    input: CreateCountryInput,
+  ) {
+    return this.countryService.create(input);
+  }
+
+  @Patch(':id/configuration')
+  updateConfiguration(
+    @Param('id', new ZodValidationPipe(countryIdSchema))
+    id: string,
+
+    @Body(new ZodValidationPipe(updateCountryConfigurationSchema))
+    input: UpdateCountryConfigurationInput,
+  ) {
+    return this.countryService.updateConfiguration(id, input);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id', new ZodValidationPipe(countryIdSchema))
+    id: string,
+
+    @Body(new ZodValidationPipe(updateCountryStatusSchema))
+    input: UpdateCountryStatusInput,
+  ) {
+    return this.countryService.updateStatus(id, input);
   }
 
   @Patch(':id')
@@ -58,35 +93,5 @@ export class CountryController {
     input: UpdateCountryInput,
   ) {
     return this.countryService.update(id, input);
-  }
-
-  @Get('code/:code')
-  findByCode(@Param('code') code: string) {
-    return this.countryService.findByCode(code);
-  }
-
-  @Patch(':id/configuration')
-  updateConfiguration(
-    @Param('id', new ZodValidationPipe(countryIdSchema)) id: string,
-    @Body(new ZodValidationPipe(updateCountryConfigurationSchema))
-    input: UpdateCountryConfigurationInput,
-  ) {
-    return this.countryService.updateConfiguration(id, input);
-  }
-
-  @Patch(':id/status')
-  updateStatus(
-    @Param('id', new ZodValidationPipe(countryIdSchema)) id: string,
-    @Body(new ZodValidationPipe(updateCountryStatusSchema)) input: UpdateCountryStatusInput,
-  ) {
-    return this.countryService.updateStatus(id, input);
-  }
-
-  @Get('resolve')
-  resolveCountry(
-    @Query(new ZodValidationPipe(resolveCountryQuerySchema))
-    query: ResolveCountryQuery,
-  ) {
-    return this.countryService.resolveCountry(query);
   }
 }
