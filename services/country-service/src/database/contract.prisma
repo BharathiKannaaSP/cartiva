@@ -48,3 +48,39 @@ model Country {
 
   @@map("countries")
 }
+
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PUBLISHED
+}
+
+model OutboxEvent {
+  id          Uuid         @id @onCreate(uuid(7))
+
+  topic       String
+  eventType   String       @map("event_type")
+  aggregateId String       @map("aggregate_id")
+  payload     Jsonb
+
+  status      OutboxStatus @default(PENDING)
+  attempts    Int          @default(0)
+
+  availableAt DateTime     @default(now()) @map("available_at")
+
+  lockedAt    DateTime?    @map("locked_at")
+  lockedBy    String?      @map("locked_by")
+
+  lastError   String?      @map("last_error")
+  publishedAt DateTime?    @map("published_at")
+
+  createdAt   DateTime     @default(now()) @map("created_at")
+  updatedAt   DateTime     @default(now()) @onUpdate(now()) @map("updated_at")
+
+  @@index([status, availableAt])
+  @@index([status, lockedAt])
+  @@index([publishedAt])
+
+  @@map("outbox_events")
+}

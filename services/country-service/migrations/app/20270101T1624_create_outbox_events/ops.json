@@ -1,0 +1,186 @@
+[
+  {
+    "id": "table.outbox_events",
+    "label": "Create table \"outbox_events\"",
+    "summary": "Creates table \"outbox_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "table",
+        "name": "outbox_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure table \"outbox_events\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"outbox_events\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "table \"outbox_events\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create table \"outbox_events\"",
+        "sql": "CREATE TABLE \"public\".\"outbox_events\" (\n  \"aggregate_id\" text NOT NULL,\n  \"attempts\" int4 DEFAULT 0 NOT NULL,\n  \"available_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"created_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  \"event_type\" text NOT NULL,\n  \"id\" uuid NOT NULL,\n  \"last_error\" text,\n  \"locked_at\" timestamptz(3),\n  \"locked_by\" text,\n  \"payload\" jsonb NOT NULL,\n  \"published_at\" timestamptz(3),\n  \"status\" text DEFAULT 'PENDING' NOT NULL,\n  \"topic\" text NOT NULL,\n  \"updated_at\" timestamptz(3) DEFAULT (now()) NOT NULL,\n  PRIMARY KEY (\"id\"),\n  CONSTRAINT \"outbox_events_status_check_282a8909\" CHECK (\"status\" IN ('PENDING', 'PROCESSING', 'PUBLISHED'))\n)",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify table \"outbox_events\" exists",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3))) AS \"result\"",
+        "params": ["\"public\".\"outbox_events\"", "r", "p"],
+        "expectation": {
+          "expects": "present",
+          "object": "table \"outbox_events\""
+        }
+      }
+    ]
+  },
+  {
+    "id": "index.outbox_events.outbox_events_published_at_idx_563467b7",
+    "label": "Create index \"outbox_events_published_at_idx_563467b7\" on \"outbox_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outbox_events_published_at_idx_563467b7",
+        "table": "outbox_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outbox_events_published_at_idx_563467b7\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"outbox_events_published_at_idx_563467b7\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outbox_events_published_at_idx_563467b7\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outbox_events_published_at_idx_563467b7\"",
+        "sql": "CREATE INDEX \"outbox_events_published_at_idx_563467b7\" ON \"public\".\"outbox_events\" (\"published_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outbox_events_published_at_idx_563467b7\" exists on \"outbox_events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_events_published_at_idx_563467b7\"",
+          "i",
+          "I",
+          "\"public\".\"outbox_events\"",
+          "btree",
+          "[\"published_at\"]",
+          "[0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outbox_events.outbox_events_status_available_at_idx_0fb7f45e",
+    "label": "Create index \"outbox_events_status_available_at_idx_0fb7f45e\" on \"outbox_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outbox_events_status_available_at_idx_0fb7f45e",
+        "table": "outbox_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outbox_events_status_available_at_idx_0fb7f45e\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"outbox_events_status_available_at_idx_0fb7f45e\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outbox_events_status_available_at_idx_0fb7f45e\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outbox_events_status_available_at_idx_0fb7f45e\"",
+        "sql": "CREATE INDEX \"outbox_events_status_available_at_idx_0fb7f45e\" ON \"public\".\"outbox_events\" (\"status\", \"available_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outbox_events_status_available_at_idx_0fb7f45e\" exists on \"outbox_events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_events_status_available_at_idx_0fb7f45e\"",
+          "i",
+          "I",
+          "\"public\".\"outbox_events\"",
+          "btree",
+          "[\"status\",\"available_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  },
+  {
+    "id": "index.outbox_events.outbox_events_status_locked_at_idx_aba4e192",
+    "label": "Create index \"outbox_events_status_locked_at_idx_aba4e192\" on \"outbox_events\"",
+    "operationClass": "additive",
+    "target": {
+      "id": "postgres",
+      "details": {
+        "schema": "public",
+        "objectType": "index",
+        "name": "outbox_events_status_locked_at_idx_aba4e192",
+        "table": "outbox_events"
+      }
+    },
+    "precheck": [
+      {
+        "description": "ensure index \"outbox_events_status_locked_at_idx_aba4e192\" does not exist",
+        "sql": "SELECT (to_regclass($1)) IS NULL AS \"result\"",
+        "params": ["\"public\".\"outbox_events_status_locked_at_idx_aba4e192\""],
+        "expectation": {
+          "expects": "absent",
+          "object": "index \"outbox_events_status_locked_at_idx_aba4e192\""
+        }
+      }
+    ],
+    "execute": [
+      {
+        "description": "create index \"outbox_events_status_locked_at_idx_aba4e192\"",
+        "sql": "CREATE INDEX \"outbox_events_status_locked_at_idx_aba4e192\" ON \"public\".\"outbox_events\" (\"status\", \"locked_at\")",
+        "params": []
+      }
+    ],
+    "postcheck": [
+      {
+        "description": "verify index \"outbox_events_status_locked_at_idx_aba4e192\" exists on \"outbox_events\" with the planned definition",
+        "sql": "SELECT EXISTS (SELECT 1 AS \"one\" FROM \"pg_class\" AS \"c\" INNER JOIN \"pg_index\" AS \"i\" ON \"i\".\"indexrelid\" = \"c\".\"oid\" INNER JOIN \"pg_am\" AS \"m\" ON \"m\".\"oid\" = \"c\".\"relam\" WHERE (\"c\".\"oid\" = to_regclass($1) AND (\"c\".\"relkind\" = $2 OR \"c\".\"relkind\" = $3) AND \"i\".\"indrelid\" = to_regclass($4) AND NOT (\"i\".\"indisunique\") AND \"m\".\"amname\" = $5 AND ((\"i\".\"indexprs\" IS NULL AND (SELECT coalesce(jsonb_agg(key_attribute.attname ORDER BY key_column.position), '[]'::jsonb) FROM unnest(\"i\".\"indkey\"::int2[]) WITH ORDINALITY AS key_column(attnum, position) JOIN pg_attribute key_attribute ON key_attribute.attrelid = \"i\".\"indrelid\" AND key_attribute.attnum = key_column.attnum) = ($6)::jsonb) AND (SELECT coalesce(jsonb_agg(key_option.option ORDER BY key_option.position), '[]'::jsonb) FROM unnest(\"i\".\"indoption\"::int2[]) WITH ORDINALITY AS key_option(option, position)) = ($7)::jsonb) AND \"i\".\"indpred\" IS NULL)) AS \"result\"",
+        "params": [
+          "\"public\".\"outbox_events_status_locked_at_idx_aba4e192\"",
+          "i",
+          "I",
+          "\"public\".\"outbox_events\"",
+          "btree",
+          "[\"status\",\"locked_at\"]",
+          "[0,0]"
+        ]
+      }
+    ]
+  }
+]

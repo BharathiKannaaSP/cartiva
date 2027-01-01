@@ -20,6 +20,9 @@
     "seed:countries": "node scripts/seed-countries.mjs"
   },
   "dependencies": {
+    "@cartiva/kafka": "workspace:*",
+    "@cartiva/outbox": "workspace:*",
+    "@cartiva/redis": "workspace:*",
     "@cartiva/schemas": "workspace:*",
     "@nestjs/common": "12.8.0",
     "@nestjs/core": "12.8.0",

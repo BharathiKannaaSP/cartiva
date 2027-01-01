@@ -55,4 +55,8 @@ export class DatabaseService implements OnApplicationShutdown {
 
     this.logger.log('PostgreSQL pool closed');
   }
+
+  get connectionPool(): Pool {
+    return this.pool;
+  }
 }

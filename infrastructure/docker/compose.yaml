@@ -1,0 +1,119 @@
+name: 'cartiva'
+services:
+  # ==========================================
+  # REDIS
+  # ==========================================
+  redis:
+    image: redis:8-alpine
+    container_name: cartiva-redis
+    restart: unless-stopped
+
+    ports:
+      - '127.0.0.1:6380:6379'
+
+    command:
+      - redis-server
+      - --maxmemory
+      - 256mb
+      - --maxmemory-policy
+      - allkeys-lru
+      - --save
+      - ''
+      - --appendonly
+      - 'no'
+
+    healthcheck:
+      test: ['CMD', 'redis-cli', 'ping']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # ==========================================
+  # APACHE KAFKA
+  # ==========================================
+  kafka:
+    image: apache/kafka:4.1.1
+    container_name: cartiva-kafka
+    restart: unless-stopped
+
+    ports:
+      - '127.0.0.1:29092:29092'
+
+    environment:
+      # Unique identity of the Kafka node
+      KAFKA_NODE_ID: 1
+
+      # Run broker and controller on the same node
+      KAFKA_PROCESS_ROLES: broker,controller
+
+      # Available Kafka listeners
+      KAFKA_LISTENERS: CONTROLLER://:9093,INTERNAL://:9092,EXTERNAL://:29092
+
+      # Addresses returned to connecting clients
+      KAFKA_ADVERTISED_LISTENERS: INTERNAL://kafka:9092,EXTERNAL://localhost:29092
+
+      # Local development security configuration
+      KAFKA_LISTENER_SECURITY_PROTOCOL_MAP: CONTROLLER:PLAINTEXT,INTERNAL:PLAINTEXT,EXTERNAL:PLAINTEXT
+
+      KAFKA_CONTROLLER_LISTENER_NAMES: CONTROLLER
+      KAFKA_CONTROLLER_QUORUM_VOTERS: 1@kafka:9093
+      KAFKA_INTER_BROKER_LISTENER_NAME: INTERNAL
+
+      # Single broker replication configuration
+      KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_REPLICATION_FACTOR: 1
+      KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
+
+      # Topic configuration
+      KAFKA_DEFAULT_REPLICATION_FACTOR: 1
+      KAFKA_NUM_PARTITIONS: 3
+
+      # Create topics explicitly through administration
+      KAFKA_AUTO_CREATE_TOPICS_ENABLE: 'false'
+
+      # Reduce initial consumer group startup delay
+      KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
+
+      # Retain event messages for seven days
+      KAFKA_LOG_RETENTION_HOURS: 168
+
+      # Persistent data directory
+      KAFKA_LOG_DIRS: /var/lib/kafka/data
+
+      # Local development JVM memory
+      KAFKA_HEAP_OPTS: '-Xms512m -Xmx1g'
+
+    volumes:
+      - kafka_data:/var/lib/kafka/data
+
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/kafka/bin/kafka-topics.sh --bootstrap-server localhost:9092 --list >/dev/null 2>&1
+      interval: 15s
+      timeout: 10s
+      retries: 10
+      start_period: 30s
+
+  # ==========================================
+  # KAFKA UI
+  # ==========================================
+  kafka-ui:
+    image: ghcr.io/kafbat/kafka-ui:latest
+    container_name: cartiva-kafka-ui
+    restart: unless-stopped
+
+    ports:
+      - '127.0.0.1:8080:8080'
+
+    environment:
+      KAFKA_CLUSTERS_0_NAME: cartiva-local
+      KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:9092
+      DYNAMIC_CONFIG_ENABLED: 'false'
+
+    depends_on:
+      kafka:
+        condition: service_healthy
+
+volumes:
+  kafka_data:
